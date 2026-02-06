@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Nandara</title>
+    <style>
+        :root {
+            --primary: #ff6b6b;
+            --lilas: #c8a2c8;
+            --font-pixel: 'Courier New', Courier, monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--font-pixel);
+            background-color: #000;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* Animações */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes rotate-vinyl {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .hidden { display: none !important; }
+
+        /* Tela Inicial */
+        #screen-start {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        #bg-video {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            z-index: -1;
+        }
+
+        h1.birthday-title {
+            font-size: 3rem;
+            text-transform: uppercase;
+            text-shadow: 3px 3px 0 #000;
+            margin-bottom: 20px;
+        }
+
+        .btn-lapis {
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            background: #f4d03f;
+            color: #333;
+            border: 4px solid #b7950b;
+            border-bottom: 8px solid #b7950b;
+            cursor: pointer;
+            border-radius: 10px;
+            animation: pulse 2s infinite;
+            font-weight: bold;
+        }
+
+        /* Menu Principal */
+        #menu-screen {
+            min-height: 100vh;
+            background: var(--lilas);
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            align-content: center;
+        }
+
+        .menu-icon {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .menu-icon img { width: 80px; height: 80px; object-fit: contain; }
+
+        /* Galeria Polaroid */
+        .polaroid-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .polaroid {
+            background: white;
+            padding: 10px 10px 30px 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transform: rotate(-2deg);
+        }
+
+        .polaroid img { width: 100%; height: 150px; object-fit: cover; }
+
+        /* Music Player */
+        .music-container {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .vinyl {
+            width: 200px; height: 200px;
+            border-radius: 50%;
+            border: 10px solid #222;
+            margin: 0 auto 20px;
+            animation: rotate-vinyl 4s linear infinite;
+            animation-play-state: paused;
+        }
+
+        .vinyl.playing { animation-play-state: running; }
+
+        /* Jogo da Memória */
+        .memory-game {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            perspective: 1000px;
+            margin-top: 20px;
+        }
+
+        .memory-card {
+            height: 120px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+            cursor: pointer;
+        }
+
+        .memory-card.flip { transform: rotateY(180deg); }
+
+        .front, .back {
+            position: absolute;
+            width: 100%; height: 100%;
+            backface-visibility: hidden;
+            border-radius: 5px;
+        }
+
+        .back { background: var(--lilas); display: flex; align-items: center; justify-content: center; border: 2px solid white; }
+        .back img { width: 80%; }
+        .front { transform: rotateY(180deg); }
+        .front img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Modal e Mensagens */
+        .modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            padding: 30px;
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .btn-back {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #fff;
+            color: #000;
+            border: none;
+            border-radius: 5px;
+        }
+
+        #countdown { font-size: 5rem; text-align: center; margin-top: 40vh; }
+    </style>
+</head>
+<body>
+
+    <section id="screen-start">
+        <video id="bg-video" autoplay muted loop playsinline>
+            <source src="v.mp4" type="video/mp4">
+        </video>
+        <h1 class="birthday-title">HAPPY BIRTHDAY</h1>
+        <button class="btn-lapis" onclick="showScreen('menu-screen')">START</button>
+    </section>
+
+    <section id="menu-screen" class="hidden fade-in">
+        <div class="menu-icon" onclick="openGallery()">
+            <img src="galeria.png" alt="Galeria">
+            <p style="color: #333">Galeria</p>
+        </div>
+        <div class="menu-icon" onclick="openMusic()">
+            <img src="musica.png" alt="Música">
+            <p style="color: #333">Playlist</p>
+        </div>
+        <div class="menu-icon" onclick="openLetter()">
+            <img src="carta.png" alt="Carta">
+            <p style="color: #333">Carta</p>
+        </div>
+        <div class="menu-icon" onclick="startEasterEgg()">
+            <img src="pergunta.png" alt="Surpresa">
+            <p style="color: #333">?</p>
+        </div>
+        <div class="menu-icon" onclick="openGame()" style="grid-column: span 2;">
+            <img src="jogo.png" alt="Jogo">
+            <p style="color: #333">Jogo da Memória</p>
+        </div>
+    </section>
+
+    <div id="modal-galeria" class="modal hidden">
+        <div class="polaroid-grid">
+            <div class="polaroid"><img src="3.jpeg"></div>
+            <div class="polaroid"><img src="4.jpeg"></div>
+            <div class="polaroid"><img src="5.jpeg"></div>
+            <div class="polaroid"><img src="6.jpeg"></div>
+            <div class="polaroid"><img src="7.jpeg"></div>
+        </div>
+        <button class="btn-back" onclick="closeModals()">Voltar ao Menu</button>
+    </div>
+
+    <div id="modal-musica" class="modal hidden">
+        <div class="music-container">
+            <div id="vinyl-disk" class="vinyl">
+                <img src="musica.png" style="width: 100%; border-radius: 50%;">
+            </div>
+            <h2 id="track-name">Barbie</h2>
+            <div style="margin: 20px 0;">
+                <button onclick="prevTrack()">⏮️</button>
+                <button onclick="togglePlay()" id="play-btn" style="font-size: 2rem;">▶️</button>
+                <button onclick="nextTrack()">⏭️</button>
+            </div>
+        </div>
+        <button class="btn-back" onclick="closeModals()">Voltar ao Menu</button>
+    </div>
+
+    <div id="modal-carta" class="modal hidden">
+        <div style="background: white; color: #333; padding: 20px; border-radius: 10px; line-height: 1.6;">
+            <p>Oi, Dr. Mestra Nandara!</p><br>
+            <p>Quero te desejar um feliz aniversário e te desejar tudo de bom. Agradeço muito pela sua parceria em 2025, ela foi muito especial. Te desejo muitos anos de vida, cheios de felicidade, saúde, sucesso e conquistas. Aproveite muito o seu dia!</p>
+        </div>
+        <button class="btn-back" onclick="closeModals()">Voltar ao Menu</button>
+    </div>
+
+    <div id="modal-egg" class="modal hidden">
+        <div id="countdown"></div>
+        <div id="egg-content" class="hidden">
+            <div class="polaroid" style="width: 80%; margin: 0 auto;">
+                <img src="1.jpeg" style="height: auto;">
+            </div>
+        </div>
+        <button class="btn-back" id="btn-back-egg" onclick="closeModals()" style="display:none">Voltar ao Menu</button>
+    </div>
+
+    <div id="modal-jogo" class="modal hidden">
+        <div id="game-board" class="memory-game"></div>
+        <div id="game-win" class="hidden" style="text-align: center; margin-top: 20px;">
+            <img src="vida.png" style="width: 100px;">
+            <h2 style="font-family: serif; color: #f4d03f;">Parabéns!</h2>
+            <button class="btn-lapis" onclick="closeModals()">VOLTAR AO MENU</button>
+        </div>
+    </div>
+
+    <audio id="main-audio"></audio>
+    <audio id="fx-audio" src="kk.mp3"></audio>
+
+    <script>
+        const audio = document.getElementById('main-audio');
+        const tracks = [
+            { name: 'Barbie', src: 'barbie.mp3' },
+            { name: 'Parabéns', src: 'parabens.mp3' },
+            { name: 'MPB', src: 'mpb.mp3' }
+        ];
+        let currentTrackIdx = 0;
+
+        function showScreen(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModals() {
+            document.querySelectorAll('.modal').forEach(m => m.classList.add('hidden'));
+            audio.pause();
+        }
+
+        // Galeria
+        function openGallery() { document.getElementById('modal-galeria').classList.remove('hidden'); }
+
+        // Música
+        function openMusic() {
+            document.getElementById('modal-musica').classList.remove('hidden');
+            loadTrack(0);
+        }
+
+        function loadTrack(idx) {
+            currentTrackIdx = idx;
+            audio.src = tracks[idx].src;
+            document.getElementById('track-name').innerText = tracks[idx].name;
+        }
+
+        function togglePlay() {
+            const btn = document.getElementById('play-btn');
+            const vinyl = document.getElementById('vinyl-disk');
+            if (audio.paused) {
+                audio.play();
+                btn.innerText = '⏸️';
+                vinyl.classList.add('playing');
+            } else {
+                audio.pause();
+                btn.innerText = '▶️';
+                vinyl.classList.remove('playing');
+            }
+        }
+
+        function nextTrack() {
+            currentTrackIdx = (currentTrackIdx + 1) % tracks.length;
+            loadTrack(currentTrackIdx);
+            audio.play();
+        }
+
+        function prevTrack() {
+            currentTrackIdx = (currentTrackIdx - 1 + tracks.length) % tracks.length;
+            loadTrack(currentTrackIdx);
+            audio.play();
+        }
+
+        // Carta
+        function openLetter() { document.getElementById('modal-carta').classList.remove('hidden'); }
+
+        // Easter Egg
+        function startEasterEgg() {
+            const modal = document.getElementById('modal-egg');
+            const cd = document.getElementById('countdown');
+            const eggCont = document.getElementById('egg-content');
+            const btnBack = document.getElementById('btn-back-egg');
+            const fx = document.getElementById('fx-audio');
+
+            modal.classList.remove('hidden');
+            eggCont.classList.add('hidden');
+            btnBack.style.display = 'none';
+            fx.play();
+
+            let count = 4;
+            cd.innerText = count;
+            const timer = setInterval(() => {
+                count--;
+                cd.innerText = count;
+                if (count <= 0) {
+                    clearInterval(timer);
+                    cd.innerText = '';
+                    eggCont.classList.remove('hidden');
+                    btnBack.style.display = 'block';
+                }
+            }, 1000);
+        }
+
+        // Jogo da Memória
+        const gameImgs = ['1.jpeg', '2.jpeg', '4.jpeg', '5.jpeg', '6.jpeg', '7.jpeg'];
+        let cards = [...gameImgs, ...gameImgs];
+        let flippedCards = [];
+        let matchedCount = 0;
+
+        function openGame() {
+            document.getElementById('modal-jogo').classList.remove('hidden');
+            document.getElementById('game-win').classList.add('hidden');
+            const board = document.getElementById('game-board');
+            board.innerHTML = '';
+            matchedCount = 0;
+            
+            // Shuffle
+            cards.sort(() => Math.random() - 0.5);
+
+            cards.forEach((img, index) => {
+                const card = document.createElement('div');
+                card.className = 'memory-card flip'; // Começa virada
+                card.innerHTML = `
+                    <div class="front"><img src="${img}"></div>
+                    <div class="back"><img src="c.png"></div>
+                `;
+                card.dataset.val = img;
+                card.onclick = () => flipCard(card);
+                board.appendChild(card);
+            });
+
+            // Virar após 5 segundos
+            setTimeout(() => {
+                document.querySelectorAll('.memory-card').forEach(c => c.classList.remove('flip'));
+            }, 5000);
+        }
+
+        function flipCard(card) {
+            if (flippedCards.length < 2 && !card.classList.contains('flip')) {
+                card.classList.add('flip');
+                flippedCards.push(card);
+
+                if (flippedCards.length === 2) {
+                    if (flippedCards[0].dataset.val === flippedCards[1].dataset.val) {
+                        matchedCount += 2;
+                        flippedCards = [];
+                        if (matchedCount === cards.length) {
+                            setTimeout(() => document.getElementById('game-win').classList.remove('hidden'), 500);
+                        }
+                    } else {
+                        setTimeout(() => {
+                            flippedCards.forEach(c => c.classList.remove('flip'));
+                            flippedCards = [];
+                        }, 1000);
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
